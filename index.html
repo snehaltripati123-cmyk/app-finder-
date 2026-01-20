@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>App Finder</title>
+<style>
+body { font-family: Arial; margin: 20px; }
+input { width: 300px; padding: 8px; }
+table { margin-top: 20px; border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ccc; padding: 8px; }
+th { background: #f0f0f0; }
+</style>
+</head>
+
+<body>
+<h2>App Finder</h2>
+
+<input id="query" placeholder="Search apps..." onkeyup="search()" />
+
+<table id="table">
+<thead>
+<tr>
+<th>Score</th>
+<th>App Name</th>
+<th>Language</th>
+<th>Public URL</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+
+<!-- <script>
+let timer;
+
+function search() {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 300);
+}
+
+async function runSearch() {
+    let q = document.getElementById("query").value;
+    let res = await fetch(`/search?q=${q}`);
+    let data = await res.json();
+
+    let tbody = document.querySelector("#table tbody");
+    tbody.innerHTML = "";
+
+    data.forEach(item => {
+        let row = `<tr>
+            <td>${item.score}</td>
+            <td>${item.data.AppName || "N/A"}</td>
+            <td>${item.data.AppLanguage || "N/A"}</td>
+            <td><a href="${item.data['Public URL']}" target="_blank">Open</a></td>
+        </tr>`;
+
+        tbody.innerHTML += row;
+    });
+}
+
+async function search() {
+    let q = document.getElementById("query").value;
+
+    let res = await fetch(`/search?q=${q}`);
+    let data = await res.json();
+
+    let tbody = document.querySelector("#table tbody");
+    tbody.innerHTML = "";
+
+    data.forEach(item => {
+        let row = `<tr>
+            <td>${item.score}</td>
+            <td>${item.data.AppName || "N/A"}</td>
+            <td>${item.data.AppLanguage || "N/A"}</td>
+            <td><a href="${item.data['Public URL']}" target="_blank">Open</a></td>
+        </tr>`;
+
+        tbody.innerHTML += row;
+    });
+}
+</script> -->
+<script>
+async function search() {
+    let q = document.getElementById("query").value;
+
+    let res = await fetch(`/search?q=${q}`);
+    let data = await res.json();
+
+    let table = document.getElementById("table");
+    let thead = table.querySelector("thead");
+    let tbody = table.querySelector("tbody");
+
+    tbody.innerHTML = "";
+    thead.innerHTML = "";
+
+    if (data.length === 0) {
+        tbody.innerHTML = "<tr><td>No results</td></tr>";
+        return;
+    }
+
+    // Collect all unique keys from returned records
+    let keys = new Set();
+
+    data.forEach(item => {
+        Object.keys(item.data).forEach(k => keys.add(k));
+    });
+
+    let columns = Array.from(keys);
+
+    // Build table header dynamically
+    let headerRow = "<tr><th>Score</th>";
+
+    columns.forEach(col => {
+        headerRow += `<th>${col}</th>`;
+    });
+
+    headerRow += "</tr>";
+
+    thead.innerHTML = headerRow;
+
+    // Build table rows dynamically
+    data.forEach(item => {
+        let row = `<tr><td>${item.score}</td>`;
+
+        columns.forEach(col => {
+            let value = item.data[col] || "N/A";
+
+            // If value looks like a URL, make it clickable
+            if (typeof value === "string" && value.startsWith("http")) {
+                value = `<a href="${value}" target="_blank">${value}</a>`;
+            }
+
+            row += `<td>${value}</td>`;
+        });
+
+        row += "</tr>";
+
+        tbody.innerHTML += row;
+    });
+}
+</script>
+
+</body>
+</html>
